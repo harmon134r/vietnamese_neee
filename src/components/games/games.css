@@ -2376,6 +2376,61 @@
   color: var(--g-text-secondary);
 }
 
+.vf-chase-topic-count-hint {
+  font-family: var(--g-font-mono);
+  font-size: 0.73rem;
+  color: var(--g-text-muted);
+}
+
+.vf-chase-topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vf-chase-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--g-border-strong);
+  background: rgba(46, 46, 43, 0.72);
+  color: var(--g-text-secondary);
+  font-family: var(--g-font-sans);
+  font-size: 0.75rem;
+  font-weight: 450;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.vf-chase-topic-pill:hover {
+  background: rgba(62, 61, 58, 0.88);
+  border-color: rgba(236, 235, 228, 0.28);
+  color: var(--g-text);
+}
+
+.vf-chase-topic-pill--active {
+  background: rgba(217, 119, 87, 0.2);
+  border-color: var(--g-accent);
+  color: var(--g-text);
+  font-weight: 500;
+}
+
+.vf-chase-topic-pill-num {
+  font-family: var(--g-font-mono);
+  font-size: 0.7rem;
+  color: var(--g-text-muted);
+}
+
+.vf-chase-topic-pill--active .vf-chase-topic-pill-num {
+  color: var(--g-accent);
+}
+
 .vf-chase-scene-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

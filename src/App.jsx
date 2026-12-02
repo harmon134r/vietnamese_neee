@@ -42,6 +42,7 @@ import TopicOverview from "./components/layout/TopicOverview";
 import AuthModal from "./components/layout/AuthModal";
 import FlashcardStudio from "./components/flashcards/FlashcardStudio";
 import GameHub from "./components/games/GameHub";
+import CoursePath from "./components/courses/CoursePath";
 
 export function App() {
   const [activeView, setActiveView] = useState("dashboard");
@@ -163,7 +164,7 @@ export function App() {
       const [loadedDecks, loadedProgress, loadedHistory, mode] = await Promise.all([
         loadDecks(STARTER_DECKS),
         loadSkillProgress(),
-        loadGameHistory({ limit: 25 }),
+        loadGameHistory({ limit: 80 }),
         getStorageMode(),
       ]);
 
@@ -888,7 +889,20 @@ export function App() {
                 onOpenTeacherPdfUpload={handleOpenTeacherPdfUpload}
                 onCreateFlashcard={handleCreateFlashcardShortcut}
                 onOpenTopicOverview={handleOpenTopicOverview}
+                onOpenCourses={() => handleNavigate("courses")}
               />
+            )}
+
+            {activeView === "courses" && (
+              <div className="vf-view-enter">
+                <CoursePath
+                  user={user}
+                  gameHistory={gameHistory}
+                  skillProgress={skillProgress}
+                  onCompleteSession={handleCompleteSession}
+                  onNotify={notify}
+                />
+              </div>
             )}
 
             {activeView === "games" && (

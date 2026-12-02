@@ -4470,7 +4470,7 @@ a:hover {
     bottom: 0;
     z-index: 45;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
     background: rgba(31, 30, 29, 0.96);
     backdrop-filter: blur(10px);

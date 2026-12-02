@@ -17,9 +17,17 @@ import { DIALOGUE_SCENARIOS } from "./dialogues.js";
 import {
   CHASE_MODES,
   CHASE_SCENES,
+  CHASE_TOPICS,
   SYNONYM_ANTONYM_ITEMS,
   getChaseItems,
 } from "./synonymAntonym.js";
+import {
+  ALL_COURSE_LESSONS,
+  COURSE_PARTS,
+  computeCourseProgress,
+  getCourseLessonById,
+  getCoursePartById,
+} from "./courses.js";
 
 export {
   TOPICS,
@@ -32,8 +40,14 @@ export {
   DIALOGUE_SCENARIOS,
   CHASE_MODES,
   CHASE_SCENES,
+  CHASE_TOPICS,
   SYNONYM_ANTONYM_ITEMS,
   getChaseItems,
+  COURSE_PARTS,
+  ALL_COURSE_LESSONS,
+  getCoursePartById,
+  getCourseLessonById,
+  computeCourseProgress,
 };
 
 /**
@@ -78,6 +92,11 @@ export function getContentStats() {
     dialogueScenarios: DIALOGUE_SCENARIOS.length,
     dialogueTurns: DIALOGUE_SCENARIOS.reduce((sum, dlg) => sum + dlg.turns.length, 0),
     synonymAntonymItems: SYNONYM_ANTONYM_ITEMS.length,
+    antonymItems: SYNONYM_ANTONYM_ITEMS.filter((x) => x.mode === "antonym").length,
+    synonymItems: SYNONYM_ANTONYM_ITEMS.filter((x) => x.mode === "synonym").length,
+    chaseTopics: CHASE_TOPICS.length,
+    courseParts: COURSE_PARTS.length,
+    courseLessons: ALL_COURSE_LESSONS.length,
     byTopic,
   };
 }

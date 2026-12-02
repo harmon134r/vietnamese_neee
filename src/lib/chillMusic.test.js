@@ -9,6 +9,7 @@ import {
 import {
   CHASE_MODES as INDEX_CHASE_MODES,
   CHASE_SCENES as INDEX_CHASE_SCENES,
+  CHASE_TOPICS as INDEX_CHASE_TOPICS,
   SYNONYM_ANTONYM_ITEMS as INDEX_ITEMS,
   getChaseItems as indexGetChaseItems,
   getContentStats,
@@ -148,11 +149,20 @@ describe("GAME_TYPES contract & data/index exports", () => {
 
     const stats = getContentStats();
     expect(stats.synonymAntonymItems).toBe(SYNONYM_ANTONYM_ITEMS.length);
+    expect(INDEX_CHASE_TOPICS.length).toBeGreaterThan(TOPIC_IDS.length);
+    const coreTopicItems = SYNONYM_ANTONYM_ITEMS.filter((it) =>
+      TOPIC_IDS.includes(it.topicId)
+    );
     const topicTotal = TOPIC_IDS.reduce(
       (sum, topicId) => sum + stats.byTopic[topicId].synonymAntonymItems,
       0
     );
-    expect(topicTotal).toBe(SYNONYM_ANTONYM_ITEMS.length);
+    expect(topicTotal).toBe(coreTopicItems.length);
+
+    const chaseTopicIds = new Set(INDEX_CHASE_TOPICS.map((t) => t.id));
+    expect(
+      SYNONYM_ANTONYM_ITEMS.every((it) => chaseTopicIds.has(it.topicId))
+    ).toBe(true);
   });
 });
 
@@ -194,7 +204,8 @@ describe("SYNONYM_ANTONYM_ITEMS curriculum integrity", () => {
       expect(promptWords.has(item.promptWord.trim().toLowerCase())).toBe(false);
       promptWords.add(item.promptWord.trim().toLowerCase());
 
-      expect(TOPIC_IDS).toContain(item.topicId);
+      const validChaseTopicIds = INDEX_CHASE_TOPICS.map((t) => t.id);
+      expect(validChaseTopicIds).toContain(item.topicId);
       expect(["synonym", "antonym"]).toContain(item.mode);
 
       const textFields = [

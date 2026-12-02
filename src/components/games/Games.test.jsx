@@ -92,6 +92,7 @@ import {
   speakVietnamese,
 } from "../../lib/speech";
 import {
+  CHASE_TOPICS,
   DIALOGUE_SCENARIOS,
   LISTENING_EXERCISES,
   PRONUNCIATION_SENTENCES,
@@ -100,6 +101,7 @@ import {
   SYNONYM_ANTONYM_ITEMS,
   TONE_MINIMAL_PAIRS,
   TOPICS,
+  getChaseItems,
   getContentStats,
 } from "../../data";
 
@@ -953,6 +955,48 @@ describe("SynonymAntonymChase", () => {
       "data-hurdle-state",
       "clearing"
     );
+  });
+
+  it("exposes 12 chase topics (> 6), >= 100 antonyms, valid items across every topic, and filters extended topics cleanly", () => {
+    expect(CHASE_TOPICS.length).toBe(12);
+    expect(CHASE_TOPICS.length).toBeGreaterThan(6);
+
+    const antonyms = SYNONYM_ANTONYM_ITEMS.filter((x) => x.mode === "antonym");
+    expect(antonyms.length).toBeGreaterThanOrEqual(100);
+
+    const seenIds = new Set();
+    const chaseTopicIds = new Set(CHASE_TOPICS.map((t) => t.id));
+    for (const item of SYNONYM_ANTONYM_ITEMS) {
+      expect(seenIds.has(item.id)).toBe(false);
+      seenIds.add(item.id);
+      expect(chaseTopicIds.has(item.topicId)).toBe(true);
+      expect(item.promptWord.trim().length).toBeGreaterThan(0);
+      expect(item.correctAnswer.trim().length).toBeGreaterThan(0);
+      expect(Array.isArray(item.distractors)).toBe(true);
+      expect(item.distractors.length).toBeGreaterThanOrEqual(3);
+      expect(item.distractors).not.toContain(item.correctAnswer);
+    }
+
+    for (const topic of CHASE_TOPICS) {
+      expect(getChaseItems({ mode: "antonym", topicId: topic.id }).length).toBeGreaterThanOrEqual(9);
+      expect(getChaseItems({ mode: "synonym", topicId: topic.id }).length).toBeGreaterThanOrEqual(3);
+    }
+
+    render(<SynonymAntonymChase activeTopicId="all" />);
+    const picker = screen.getByTestId("chase-topic-picker");
+    expect(within(picker).getByTestId("chase-topic-all")).toBeInTheDocument();
+    expect(within(picker).getByTestId("chase-topic-work")).toBeInTheDocument();
+    expect(within(picker).getByTestId("chase-topic-travel")).toBeInTheDocument();
+    expect(within(picker).getByTestId("chase-topic-society")).toBeInTheDocument();
+
+    // Pick Trái nghĩa + extended topic Công việc (work) -> only work antonyms appear
+    fireEvent.click(screen.getByTestId("chase-mode-antonym"));
+    fireEvent.click(screen.getByTestId("chase-topic-work"));
+    fireEvent.click(screen.getByTestId("chase-start-btn"));
+
+    const promptWord = screen.getByTestId("chase-prompt-word").textContent;
+    const workAntonyms = getChaseItems({ mode: "antonym", topicId: "work" });
+    expect(workAntonyms.some((it) => it.promptWord === promptWord)).toBe(true);
   });
 });
 

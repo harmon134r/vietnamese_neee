@@ -22,11 +22,12 @@ import {
 import {
   CHASE_MODES,
   CHASE_SCENES,
+  CHASE_TOPICS,
   SYNONYM_ANTONYM_ITEMS,
   getChaseItems,
 } from "../../data";
 import { APP_ART } from "../../data/illustrations";
-import { GAME_TYPES, TOPIC_META } from "../../lib/contracts";
+import { GAME_TYPES, TOPIC_META, isValidTopicId } from "../../lib/contracts";
 import {
   CHILL_TRACKS,
   DEFAULT_TRACK_ID,
@@ -462,6 +463,7 @@ export function SynonymAntonymChase({
 
   // Setup preferences
   const [selectedMode, setSelectedMode] = useState("synonym");
+  const [selectedTopicId, setSelectedTopicId] = useState(activeTopicId || "all");
   const [startSceneId, setStartSceneId] = useState(scenes[0]?.id || "garden");
   const [autoRotateScene, setAutoRotateScene] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(true);
@@ -519,10 +521,51 @@ export function SynonymAntonymChase({
   const heartsRef = useRef(MAX_HEARTS);
   const questionsLengthRef = useRef(0);
   const visitedSceneIdsRef = useRef([]);
-  const activeTopicIdRef = useRef(activeTopicId);
+  const activeTopicIdRef = useRef(selectedTopicId);
   const selectedModeRef = useRef(selectedMode);
   const onAutoSyncStepRef = useRef(onAutoSyncStep);
   const onSavePartialSessionRef = useRef(onSavePartialSession);
+
+  useEffect(() => {
+    setSelectedTopicId(activeTopicId || "all");
+  }, [activeTopicId]);
+
+  const chaseTopics = useMemo(() => {
+    if (Array.isArray(CHASE_TOPICS) && CHASE_TOPICS.length > 0) return CHASE_TOPICS;
+    return Object.values(TOPIC_META).map((t) => ({
+      id: t.id,
+      titleVi: t.titleVi,
+      shortVi: t.titleVi,
+      isExtended: false,
+    }));
+  }, []);
+
+  const selectedTopicMeta = useMemo(() => {
+    if (!selectedTopicId || selectedTopicId === "all") return null;
+    return (
+      chaseTopics.find((t) => t.id === selectedTopicId) ||
+      TOPIC_META[selectedTopicId] ||
+      null
+    );
+  }, [chaseTopics, selectedTopicId]);
+
+  const topicItemCounts = useMemo(() => {
+    const counts = { all: 0 };
+    const safeGet =
+      typeof getChaseItems === "function"
+        ? getChaseItems
+        : ({ mode: m, topicId: t }) =>
+            (SYNONYM_ANTONYM_ITEMS || []).filter((it) => {
+              const matchMode = m === "mixed" || it.mode === m;
+              const matchTopic = !t || t === "all" || it.topicId === t;
+              return matchMode && matchTopic;
+            });
+    counts.all = (safeGet({ mode: selectedMode, topicId: "all" }) || []).length;
+    for (const topic of chaseTopics) {
+      counts[topic.id] = (safeGet({ mode: selectedMode, topicId: topic.id }) || []).length;
+    }
+    return counts;
+  }, [chaseTopics, selectedMode]);
 
   feedbackRef.current = feedback;
   phaseRef.current = phase;
@@ -533,7 +576,7 @@ export function SynonymAntonymChase({
   heartsRef.current = hearts;
   questionsLengthRef.current = questions.length;
   visitedSceneIdsRef.current = visitedSceneIds;
-  activeTopicIdRef.current = activeTopicId;
+  activeTopicIdRef.current = selectedTopicId;
   selectedModeRef.current = selectedMode;
   onAutoSyncStepRef.current = onAutoSyncStep;
   onSavePartialSessionRef.current = onSavePartialSession;
@@ -561,10 +604,12 @@ export function SynonymAntonymChase({
       Math.round((Date.now() - startTimeRef.current) / 1000)
     );
     const hasStepSync = typeof onAutoSyncStepRef.current === "function";
+    const resolvedTopic = isValidTopicId(activeTopicIdRef.current)
+      ? activeTopicIdRef.current
+      : null;
     onSavePartialSessionRef.current({
       gameType: GAME_TYPES.SYNONYM_ANTONYM_CHASE,
-      topicId:
-        activeTopicIdRef.current === "all" ? null : activeTopicIdRef.current,
+      topicId: resolvedTopic,
       skillTags: ["reading", "listening"],
       score: scoreRef.current,
       maxScore,
@@ -574,6 +619,7 @@ export function SynonymAntonymChase({
       details: {
         partial: true,
         mode: selectedModeRef.current,
+        chaseTopicId: activeTopicIdRef.current || "all",
         maxStreak: maxStreakRef.current,
         heartsLeft: heartsRef.current,
         correctCount,
@@ -769,7 +815,7 @@ export function SynonymAntonymChase({
         );
         onCompleteSession({
           gameType: GAME_TYPES.SYNONYM_ANTONYM_CHASE,
-          topicId: activeTopicId === "all" ? null : activeTopicId,
+          topicId: isValidTopicId(selectedTopicId) ? selectedTopicId : null,
           skillTags: ["reading", "listening"],
           score: finalScore,
           maxScore,
@@ -778,6 +824,7 @@ export function SynonymAntonymChase({
           durationSeconds: durationSec,
           details: {
             mode: selectedMode,
+            chaseTopicId: selectedTopicId || "all",
             maxStreak: finalMaxStreak,
             heartsLeft: finalHearts,
             correctCount,
@@ -790,7 +837,7 @@ export function SynonymAntonymChase({
         });
       }
     },
-    [activeTopicId, clearRunTimers, onAutoSyncStep, onCompleteSession, selectedMode]
+    [clearRunTimers, onAutoSyncStep, onCompleteSession, selectedMode, selectedTopicId]
   );
 
   const handleSelectTrack = useCallback(
@@ -848,7 +895,7 @@ export function SynonymAntonymChase({
       engine.stopMusic?.();
     }
 
-    const nextQuestions = buildChaseQuestions(selectedMode, activeTopicId);
+    const nextQuestions = buildChaseQuestions(selectedMode, selectedTopicId);
     const startIdx = Math.max(
       0,
       scenes.findIndex((s) => s.id === startSceneId)
@@ -879,12 +926,12 @@ export function SynonymAntonymChase({
     setActiveTab("play");
     setPhase("playing");
   }, [
-    activeTopicId,
     clearRunTimers,
     getAudioEngine,
     musicEnabled,
     scenes,
     selectedMode,
+    selectedTopicId,
     selectedTrackId,
     startSceneId,
   ]);
@@ -1031,11 +1078,12 @@ export function SynonymAntonymChase({
       if (typeof onAutoSyncStep === "function") {
         const stepXp = isCorrect ? pointsGained : 2;
         stepSyncedXpRef.current += stepXp;
+        const candidateTopic =
+          q.topicId || (selectedTopicId === "all" ? null : selectedTopicId);
         onAutoSyncStep({
           skillTags: ["reading", "listening"],
           accuracy: isCorrect ? 100 : 20,
-          topicId:
-            q.topicId || (activeTopicId === "all" ? null : activeTopicId),
+          topicId: isValidTopicId(candidateTopic) ? candidateTopic : null,
           xpDelta: stepXp,
         });
       }
@@ -1539,9 +1587,9 @@ export function SynonymAntonymChase({
                     </h3>
                     <p className="vf-chase-setup-sub">
                       Giúp chú mèo nhảy qua rào chắn hoặc bứt tốc chạy thẳng để thoát khỏi chú cún!
-                      {activeTopicId && activeTopicId !== "all" && TOPIC_META[activeTopicId]
-                        ? ` · Ưu tiên chủ đề: ${TOPIC_META[activeTopicId].titleVi}`
-                        : ""}
+                      {selectedTopicMeta
+                        ? ` · Chủ đề: ${selectedTopicMeta.titleVi}`
+                        : ` · Đang trộn ${chaseTopics.length} chủ đề (${topicItemCounts.all} cặp từ)`}
                     </p>
                   </div>
                 </div>
@@ -1570,6 +1618,59 @@ export function SynonymAntonymChase({
                         >
                           <span className="vf-chase-mode-card-title">{m.labelVi}</span>
                           <span className="vf-chase-mode-card-short">{m.shortVi}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 1b. 12-Topic Filter Picker */}
+                <div className="vf-chase-setup-section">
+                  <div className="vf-chase-setup-label-row">
+                    <span className="vf-chase-setup-label">
+                      Chủ đề từ vựng ({chaseTopics.length} chủ đề)
+                    </span>
+                    <span className="vf-chase-topic-count-hint">
+                      {topicItemCounts[selectedTopicId] ?? topicItemCounts.all} câu phù hợp
+                    </span>
+                  </div>
+                  <div
+                    className="vf-chase-topic-pills"
+                    role="radiogroup"
+                    aria-label="Chọn chủ đề từ vựng"
+                    data-testid="chase-topic-picker"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedTopicId === "all"}
+                      className={`vf-chase-topic-pill ${
+                        selectedTopicId === "all" ? "vf-chase-topic-pill--active" : ""
+                      }`}
+                      onClick={() => setSelectedTopicId("all")}
+                      data-testid="chase-topic-all"
+                    >
+                      <span>Tất cả ({chaseTopics.length})</span>
+                      <span className="vf-chase-topic-pill-num">{topicItemCounts.all}</span>
+                    </button>
+                    {chaseTopics.map((topic) => {
+                      const active = selectedTopicId === topic.id;
+                      const count = topicItemCounts[topic.id] || 0;
+                      return (
+                        <button
+                          key={topic.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`vf-chase-topic-pill ${
+                            active ? "vf-chase-topic-pill--active" : ""
+                          }`}
+                          onClick={() => setSelectedTopicId(topic.id)}
+                          title={topic.titleVi}
+                          data-testid={`chase-topic-${topic.id}`}
+                        >
+                          <span>{topic.shortVi || topic.titleVi}</span>
+                          <span className="vf-chase-topic-pill-num">{count}</span>
                         </button>
                       );
                     })}

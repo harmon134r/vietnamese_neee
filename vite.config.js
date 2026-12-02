@@ -96,6 +96,12 @@ export default defineConfig({
             }
             return "vendor";
           }
+          if (normalized.includes("/src/data/courses.js")) {
+            return "curriculum-courses";
+          }
+          if (normalized.includes("/src/data/synonymAntonym.js")) {
+            return "curriculum-chase";
+          }
           if (normalized.includes("/src/data/")) {
             return "curriculum-data";
           }

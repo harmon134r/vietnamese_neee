@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Mic,
   PawPrint,
+  Route,
   Settings2,
 } from "lucide-react";
 import { GAME_TYPES, MASTERY_LEVELS, SKILL_META, TOPIC_META } from "../../lib/contracts";
@@ -24,6 +25,13 @@ const SKILL_BAR_ITEMS = [
 ];
 
 const QUICK_SHORTCUTS = [
+  {
+    id: "courses",
+    action: "courses",
+    icon: Route,
+    title: "Lộ trình khóa học",
+    sub: "20 bài học theo thứ tự 4 chặng & sổ từ vựng",
+  },
   {
     id: "listening",
     gameId: "listening",
@@ -69,6 +77,7 @@ const GAME_LABELS = {
   [GAME_TYPES.SHADOW_SPEAK]: "Đọc theo câu mẫu",
   [GAME_TYPES.READING_COMPREHENSION]: "Đọc hiểu & ghép câu",
   [GAME_TYPES.SYNONYM_ANTONYM_CHASE]: "Đuổi bắt đồng · trái nghĩa",
+  [GAME_TYPES.COURSE_LESSON]: "Lộ trình khóa học",
   [GAME_TYPES.FLASHCARD_REVIEW]: "Ôn tập flashcard",
   listening: "Nghe hiểu hội thoại",
   pronunciation: "Luyện phát âm",
@@ -113,6 +122,7 @@ export function Dashboard({
   onOpenTeacherPdfUpload,
   onCreateFlashcard,
   onOpenTopicOverview,
+  onOpenCourses,
 }) {
   const isTeacher =
     typeof isTeacherProp === "boolean"
@@ -516,7 +526,11 @@ export function Dashboard({
                     key={item.id}
                     type="button"
                     className="vf-shortcut-row"
-                    onClick={() => onLaunchGame(item.gameId, "all")}
+                    onClick={() =>
+                      item.action === "courses" && typeof onOpenCourses === "function"
+                        ? onOpenCourses()
+                        : onLaunchGame(item.gameId, "all")
+                    }
                   >
                     <span className="vf-shortcut-left">
                       <Icon size={16} className="vf-shortcut-icon" aria-hidden="true" />

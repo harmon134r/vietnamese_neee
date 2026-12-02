@@ -6,6 +6,7 @@ import {
   Compass,
   Gamepad2,
   Layers,
+  Route,
   Shuffle,
   Volume2,
 } from "lucide-react";
@@ -132,6 +133,7 @@ function formatVoiceSublabel(voice) {
 
 const NAV_ITEMS = [
   { id: "dashboard", label: "Tổng quan", icon: BookOpen },
+  { id: "courses", label: "Khóa học", icon: Route },
   { id: "games", label: "Trò chơi", icon: Gamepad2 },
   { id: "flashcards", label: "Flashcard", icon: Layers },
   { id: "topics", label: "Chủ đề", icon: Compass },

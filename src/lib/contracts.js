@@ -212,6 +212,7 @@ export const GAME_TYPES = Object.freeze({
   PRONUNCIATION_LAB: "pronunciation_lab",
   FLASHCARD_REVIEW: "flashcard_review",
   SYNONYM_ANTONYM_CHASE: "synonym-antonym-chase",
+  COURSE_LESSON: "course_lesson",
 });
 
 /**
