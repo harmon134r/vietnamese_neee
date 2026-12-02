@@ -99,7 +99,7 @@ export default defineConfig({
           if (normalized.includes("/src/data/courses.js")) {
             return "curriculum-courses";
           }
-          if (normalized.includes("/src/data/synonymAntonym.js")) {
+          if (normalized.includes("/src/data/synonymAntonym")) {
             return "curriculum-chase";
           }
           if (normalized.includes("/src/data/")) {

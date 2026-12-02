@@ -5,6 +5,8 @@
  * All strings are normalized to NFC Unicode and aligned with TOPIC_IDS in src/lib/contracts.js.
  */
 
+import { EXTRA_SYNONYM_ANTONYM_ITEMS } from "./synonymAntonymExtra.js";
+
 export const CHASE_MODES = Object.freeze([
   Object.freeze({
     id: "synonym",
@@ -77,8 +79,8 @@ export const CHASE_TOPICS = Object.freeze([
 ]);
 
 /**
- * 164 Pre-Intermediate (A2-B1) adult Vietnamese synonym & antonym items
- * balanced across 12 topics (54 synonyms + 110 antonyms).
+ * 340 Pre-Intermediate (A2-B1) adult Vietnamese synonym & antonym items
+ * balanced across 12 topics (112 synonyms + 228 antonyms).
  */
 export const SYNONYM_ANTONYM_ITEMS = Object.freeze([
   // =========================================================================
@@ -1888,6 +1890,7 @@ export const SYNONYM_ANTONYM_ITEMS = Object.freeze([
     explanationVi: "“Hiếu khách” là đón tiếp khách niềm nở, ân cần, trái nghĩa với thái độ “lạnh nhạt” xa cách.",
     exampleVi: "Người dân phố Hội rất hiếu khách, luôn tươi cười chỉ đường cho du khách phương xa.",
   },
+  ...EXTRA_SYNONYM_ANTONYM_ITEMS,
 ]);
 
 /**

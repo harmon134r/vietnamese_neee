@@ -957,12 +957,15 @@ describe("SynonymAntonymChase", () => {
     );
   });
 
-  it("exposes 12 chase topics (> 6), >= 100 antonyms, valid items across every topic, and filters extended topics cleanly", () => {
+  it("exposes 12 chase topics (> 6), >= 330 total items (>= 220 antonyms, >= 105 synonyms), valid items across every topic, and filters extended topics cleanly", () => {
     expect(CHASE_TOPICS.length).toBe(12);
     expect(CHASE_TOPICS.length).toBeGreaterThan(6);
+    expect(SYNONYM_ANTONYM_ITEMS.length).toBeGreaterThanOrEqual(330);
 
     const antonyms = SYNONYM_ANTONYM_ITEMS.filter((x) => x.mode === "antonym");
-    expect(antonyms.length).toBeGreaterThanOrEqual(100);
+    const synonyms = SYNONYM_ANTONYM_ITEMS.filter((x) => x.mode === "synonym");
+    expect(antonyms.length).toBeGreaterThanOrEqual(220);
+    expect(synonyms.length).toBeGreaterThanOrEqual(105);
 
     const seenIds = new Set();
     const chaseTopicIds = new Set(CHASE_TOPICS.map((t) => t.id));
@@ -978,8 +981,8 @@ describe("SynonymAntonymChase", () => {
     }
 
     for (const topic of CHASE_TOPICS) {
-      expect(getChaseItems({ mode: "antonym", topicId: topic.id }).length).toBeGreaterThanOrEqual(9);
-      expect(getChaseItems({ mode: "synonym", topicId: topic.id }).length).toBeGreaterThanOrEqual(3);
+      expect(getChaseItems({ mode: "antonym", topicId: topic.id }).length).toBeGreaterThanOrEqual(18);
+      expect(getChaseItems({ mode: "synonym", topicId: topic.id }).length).toBeGreaterThanOrEqual(9);
     }
 
     render(<SynonymAntonymChase activeTopicId="all" />);
