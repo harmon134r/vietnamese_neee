@@ -77,6 +77,7 @@ import {
 } from "../../lib/speech.js";
 import { SCANNED_PDF_ERROR_VI, extractTextFromStudyFile } from "../../lib/pdfImport.js";
 import { MASTERY_LEVELS } from "../../lib/contracts.js";
+import { STARTER_DECKS, upgradeLegacyStarterDecks } from "../../data/starterDecks.js";
 
 const MOCK_DECKS = [
   {
@@ -132,6 +133,7 @@ describe("FlashcardStudio", () => {
   it("renders the flashcard front with Vietnamese word, POS only (no IPA), tooltip, controls, and shortcut legend", () => {
     render(<FlashcardStudio decks={MOCK_DECKS} activeDeckId="deck-food" />);
 
+    expect(screen.getByTestId("fc-front-lang")).toHaveTextContent("Tiếng Việt");
     expect(screen.getByRole("heading", { level: 3, name: "hài lòng" })).toBeInTheDocument();
     const subline = screen.getByTestId("fc-front-subline");
     expect(subline).toHaveTextContent("tính từ");
@@ -159,8 +161,11 @@ describe("FlashcardStudio", () => {
     fireEvent.keyDown(window, { code: "Space", key: " " });
     expect(card).toHaveClass("is-flipped");
 
-    // Back displays definition & example
-    expect(screen.getByText("cảm thấy vừa ý, thỏa mãn với điều gì đó")).toBeInTheDocument();
+    // Back displays English/meaning label & definition & example
+    expect(screen.getByTestId("fc-back-lang")).toHaveTextContent("Tiếng Anh");
+    expect(screen.getByTestId("fc-back-term")).toHaveTextContent(
+      "cảm thấy vừa ý, thỏa mãn với điều gì đó"
+    );
 
     // Example audio button speaks the example sentence without flipping back
     const exampleSpeakerBtn = screen.getByRole("button", {
@@ -730,5 +735,102 @@ describe("FlashcardStudio", () => {
     expect(
       within(manager).getByRole("button", { name: "Nghe phát âm hài lòng" })
     ).toBeInTheDocument();
+  });
+
+  it("displays Vietnamese on front and English on back by default for starter decks, and toggles Tiếng Anh → Tiếng Việt in settings", () => {
+    render(<FlashcardStudio decks={STARTER_DECKS} activeDeckId={STARTER_DECKS[0].id} />);
+
+    // Default: Vietnamese front, English back
+    expect(screen.getByTestId("fc-front-lang")).toHaveTextContent("Tiếng Việt");
+    expect(screen.getByRole("heading", { level: 3, name: "chuyên ngành" })).toBeInTheDocument();
+    expect(screen.getByTestId("fc-back-lang")).toHaveTextContent("Tiếng Anh");
+    expect(screen.getByTestId("fc-back-term")).toHaveTextContent("major / field of specialization");
+
+    // Flip to view back
+    const card = screen.getByTestId("fc-flashcard");
+    fireEvent.click(card);
+    expect(card).toHaveClass("is-flipped");
+
+    // Open settings and switch to English -> Vietnamese
+    fireEvent.click(screen.getByRole("button", { name: "Cài đặt thẻ flashcard" }));
+    const settingsDialog = screen.getByRole("dialog", { name: "Cài đặt flashcard" });
+    const reverseBtn = within(settingsDialog).getByRole("button", {
+      name: "Tiếng Anh → Tiếng Việt",
+    });
+    const forwardBtn = within(settingsDialog).getByRole("button", {
+      name: "Tiếng Việt → Tiếng Anh",
+    });
+
+    fireEvent.click(reverseBtn);
+    expect(screen.getByTestId("fc-front-lang")).toHaveTextContent("Tiếng Anh");
+    expect(
+      screen.getByRole("heading", { level: 3, name: "major / field of specialization" })
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("fc-back-lang")).toHaveTextContent("Tiếng Việt");
+    expect(screen.getByTestId("fc-back-term")).toHaveTextContent("chuyên ngành");
+
+    // Switch back to Vietnamese -> English
+    fireEvent.click(forwardBtn);
+    expect(screen.getByTestId("fc-front-lang")).toHaveTextContent("Tiếng Việt");
+    expect(screen.getByRole("heading", { level: 3, name: "chuyên ngành" })).toBeInTheDocument();
+    expect(screen.getByTestId("fc-back-term")).toHaveTextContent("major / field of specialization");
+  });
+
+  it("ensures all 54 starter cards have English back translations and safely upgrades legacy seeded starter decks", () => {
+    const totalCards = STARTER_DECKS.reduce((sum, deck) => sum + deck.cards.length, 0);
+    expect(totalCards).toBe(54);
+
+    for (const deck of STARTER_DECKS) {
+      for (const card of deck.cards) {
+        expect(card.frontVi.trim().length).toBeGreaterThan(1);
+        expect(card.definition.trim().length).toBeGreaterThan(1);
+        // Must contain ASCII English words cleanly, without old Vietnamese parenthetical prose
+        expect(card.definition).toMatch(/^[A-Za-z0-9\s/'-]+$/);
+      }
+    }
+
+    const legacySeededDecks = [
+      {
+        id: "user-seeded-deck-1",
+        title: "Bản thân & Cuộc sống",
+        isDefault: true,
+        cards: [
+          {
+            id: "user-card-1",
+            frontVi: "chuyên ngành",
+            definition:
+              "Lĩnh vực học tập hoặc chuyên môn chính của một người (major / field of specialization)",
+          },
+          {
+            id: "user-card-edited",
+            frontVi: "hướng nội",
+            definition: "custom user note meaning introvert",
+          },
+        ],
+      },
+      {
+        id: "teacher-assigned-custom",
+        title: "GV giao",
+        isDefault: false,
+        isAssigned: true,
+        cards: [
+          {
+            id: "teacher-card-1",
+            frontVi: "chuyên ngành",
+            definition:
+              "Lĩnh vực học tập hoặc chuyên môn chính của một người (major / field of specialization)",
+          },
+        ],
+      },
+    ];
+
+    const upgraded = upgradeLegacyStarterDecks(legacySeededDecks);
+    expect(upgraded[0].cards[0].definition).toBe("major / field of specialization");
+    // Custom edited starter card must not be overwritten
+    expect(upgraded[0].cards[1].definition).toBe("custom user note meaning introvert");
+    // Non-default teacher deck must not be altered
+    expect(upgraded[1].cards[0].definition).toBe(
+      "Lĩnh vực học tập hoặc chuyên môn chính của một người (major / field of specialization)"
+    );
   });
 });

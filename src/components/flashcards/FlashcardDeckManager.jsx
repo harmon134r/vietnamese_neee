@@ -270,8 +270,8 @@ export function FlashcardDeckManager({
       ) : (
         <div className="fc-table-shell">
           <div className="fc-table-head" aria-hidden="true">
-            <span>Từ vựng</span>
-            <span>Định nghĩa &amp; ví dụ</span>
+            <span>Tiếng Việt</span>
+            <span>Từ tiếng Anh / Nghĩa &amp; ví dụ</span>
             <span>Trạng thái</span>
             <span className="fc-table-head-actions">Thao tác</span>
           </div>
@@ -323,7 +323,7 @@ export function FlashcardDeckManager({
                       onChange={(e) =>
                         setEditDraft((d) => ({ ...d, definition: e.target.value }))
                       }
-                      placeholder="Định nghĩa *"
+                      placeholder="Từ tiếng Anh / Định nghĩa *"
                       aria-label="Sửa định nghĩa"
                       required
                     />

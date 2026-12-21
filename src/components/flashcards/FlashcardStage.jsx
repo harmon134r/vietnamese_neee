@@ -840,14 +840,14 @@ export function FlashcardStage({
                 className={`fc-dir-pill ${!reverseMode ? "is-active" : ""}`}
                 onClick={() => setReverseMode(false)}
               >
-                Tiếng Việt → Nghĩa
+                Tiếng Việt → Tiếng Anh
               </button>
               <button
                 type="button"
                 className={`fc-dir-pill ${reverseMode ? "is-active" : ""}`}
                 onClick={() => setReverseMode(true)}
               >
-                Nghĩa → Tiếng Việt
+                Tiếng Anh → Tiếng Việt
               </button>
             </div>
           </div>
@@ -932,7 +932,7 @@ export function FlashcardStage({
           aria-label={
             isFlipped
               ? `Mặt sau thẻ ${card.frontVi}. Bấm để quay lại mặt trước.`
-              : `Thẻ từ vựng ${card.frontVi}. Bấm để lật xem định nghĩa và ví dụ.`
+              : `Thẻ từ vựng ${card.frontVi}. Bấm để lật xem từ tiếng Anh và ví dụ.`
           }
           data-testid="fc-flashcard"
         >
@@ -949,6 +949,10 @@ export function FlashcardStage({
             )}
 
             <div className="fc-front-center">
+              <span className="fc-face-lang-label" data-testid="fc-front-lang">
+                {reverseMode ? "Tiếng Anh" : "Tiếng Việt"}
+              </span>
+
               <h3 className={`fc-word-main ${reverseMode ? "is-reverse" : ""}`}>
                 {reverseMode ? card.definition : card.frontVi}
               </h3>
@@ -1064,15 +1068,21 @@ export function FlashcardStage({
           {/* BACK FACE */}
           <div className="fc-card-face fc-card-back">
             <div className="fc-back-reminder">
-              <strong>{card.frontVi}</strong>
-              {card.pos && <span>· {card.pos}</span>}
+              {reverseMode ? (
+                <strong>{card.definition}</strong>
+              ) : (
+                <>
+                  <strong>{card.frontVi}</strong>
+                  {card.pos && <span>· {card.pos}</span>}
+                </>
+              )}
             </div>
 
             <div className="fc-back-body">
-              <span className="fc-back-label">
-                {reverseMode ? "Từ vựng tiếng Việt" : "Định nghĩa"}
+              <span className="fc-back-label" data-testid="fc-back-lang">
+                {reverseMode ? "Tiếng Việt" : "Tiếng Anh"}
               </span>
-              <p className="fc-definition-text">
+              <p className="fc-definition-text" data-testid="fc-back-term">
                 {reverseMode ? card.frontVi : card.definition}
               </p>
 

@@ -36,12 +36,12 @@ import {
 
 const NEW_DECK_VALUE = "__new__";
 
-const CREATOR_SAMPLE_BULK_TEMPLATE = `hài lòng | tính từ | cảm thấy vừa ý, thỏa mãn với điều gì đó | Tôi rất hài lòng với món phở ở quán này.
-ẩm thực | danh từ | nghệ thuật nấu nướng và văn hóa ăn uống | Ẩm thực Việt Nam có sự cân bằng tuyệt vời giữa các vị.
-thói quen | danh từ | hành động lặp đi lặp lại hằng ngày | Anh ấy có thói quen uống cà phê sữa đá mỗi sáng.
+const CREATOR_SAMPLE_BULK_TEMPLATE = `hài lòng | tính từ | satisfied / pleased | Tôi rất hài lòng với món phở ở quán này.
+ẩm thực | danh từ | cuisine / culinary art | Ẩm thực Việt Nam có sự cân bằng tuyệt vời giữa các vị.
+thói quen | danh từ | habit / daily routine | Anh ấy có thói quen uống cà phê sữa đá mỗi sáng.
 Từ: dễ chịu
 Loại từ: tính từ
-Định nghĩa: mang lại cảm giác thoải mái, êm dịu
+Tiếng Anh: pleasant / comfortable
 Ví dụ: Thời tiết Đà Lạt buổi tối rất mát mẻ và dễ chịu.`;
 
 const EMPTY_SINGLE_FORM = {
@@ -677,7 +677,7 @@ export function FlashcardCreator({
             <div className="fc-field">
               <div className="fc-label-row">
                 <label htmlFor="fc-front-vi">
-                  Từ vựng / cụm từ tiếng Việt <span className="fc-req">*</span>
+                  Mặt trước · Từ vựng / cụm từ tiếng Việt <span className="fc-req">*</span>
                 </label>
                 <button
                   type="button"
@@ -717,7 +717,7 @@ export function FlashcardCreator({
             <div className="fc-field">
               <label htmlFor="fc-definition">
                 <span>
-                  Định nghĩa <span className="fc-req">*</span>
+                  Mặt sau · Từ tiếng Anh / Định nghĩa <span className="fc-req">*</span>
                 </span>
               </label>
               <textarea
@@ -726,7 +726,7 @@ export function FlashcardCreator({
                 rows={2}
                 value={form.definition}
                 onChange={(e) => setForm((f) => ({ ...f, definition: e.target.value }))}
-                placeholder="Giải thích ngắn gọn nghĩa của từ..."
+                placeholder="VD: satisfied, specialty dish, to relax..."
               />
             </div>
 
@@ -809,7 +809,7 @@ export function FlashcardCreator({
           {/* Live Dark Card Preview */}
           <div className="fc-live-preview" aria-label="Xem trước flashcard">
             <div className="fc-preview-card">
-              <span className="fc-preview-tag">Mặt trước</span>
+              <span className="fc-preview-tag">Mặt trước · Tiếng Việt</span>
               <div className="fc-preview-word">
                 {form.frontVi.trim() || "từ vựng tiếng Việt"}
               </div>
@@ -817,9 +817,9 @@ export function FlashcardCreator({
             </div>
 
             <div className="fc-preview-card back">
-              <span className="fc-preview-tag">Mặt sau</span>
+              <span className="fc-preview-tag">Mặt sau · Tiếng Anh</span>
               <div className="fc-preview-def">
-                {form.definition.trim() || "Định nghĩa sẽ hiển thị tại đây"}
+                {form.definition.trim() || "Từ tiếng Anh sẽ hiển thị tại đây"}
               </div>
               {form.exampleVi.trim() && (
                 <div className="fc-preview-ex">“{form.exampleVi.trim()}”</div>
@@ -850,22 +850,22 @@ export function FlashcardCreator({
           <div className="fc-format-hints">
             <div className="fc-format-card">
               <strong>Dấu gạch đứng (|)</strong>
-              <code>{"từ | định nghĩa | ví dụ\ntừ | loại từ | định nghĩa | ví dụ"}</code>
+              <code>{"từ tiếng Việt | từ tiếng Anh | ví dụ\ntừ | loại từ | từ tiếng Anh | ví dụ"}</code>
             </div>
             <div className="fc-format-card">
               <strong>Nhãn từng dòng</strong>
-              <code>{"Từ: ấm áp\nĐịnh nghĩa: không lạnh, dễ chịu\nVí dụ: Hôm nay trời ấm áp."}</code>
+              <code>{"Từ: ấm áp\nTiếng Anh: warm / cozy\nVí dụ: Hôm nay trời ấm áp."}</code>
             </div>
             <div className="fc-format-card">
               <strong>Dấu hai chấm / Excel</strong>
-              <code>{"hào hứng (tính từ): rất vui - VD: Tôi rất hào hứng."}</code>
+              <code>{"hào hứng (tính từ): excited - VD: Tôi rất hào hứng."}</code>
             </div>
           </div>
 
           <div className="fc-field">
             <div className="fc-label-row">
               <label htmlFor="fc-bulk-input">
-                Dán danh sách từ vựng tiếng Việt + định nghĩa + ví dụ
+                Dán danh sách từ vựng tiếng Việt + từ tiếng Anh / định nghĩa + ví dụ
               </label>
               <button
                 type="button"
@@ -882,7 +882,7 @@ export function FlashcardCreator({
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               placeholder={
-                "VD:\nhài lòng | tính từ | cảm thấy vừa ý | Tôi rất hài lòng với món ăn này.\n\nHoặc:\nTừ: thư giãn\nĐịnh nghĩa: nghỉ ngơi cho thoải mái tinh thần\nVí dụ: Cuối tuần tôi thích nghe nhạc để thư giãn."
+                "VD:\nhài lòng | tính từ | satisfied / pleased | Tôi rất hài lòng với món ăn này.\n\nHoặc:\nTừ: thư giãn\nTiếng Anh: to relax / unwind\nVí dụ: Cuối tuần tôi thích nghe nhạc để thư giãn."
               }
             />
           </div>
@@ -912,7 +912,7 @@ export function FlashcardCreator({
                       aria-label={`Từ vựng dòng ${index + 1}`}
                       value={card.frontVi}
                       onChange={(e) => handleBulkRowChange(index, "frontVi", e.target.value)}
-                      placeholder="Từ vựng *"
+                      placeholder="Từ tiếng Việt *"
                     />
                     <input
                       aria-label={`Loại từ dòng ${index + 1}`}
@@ -924,7 +924,7 @@ export function FlashcardCreator({
                       aria-label={`Định nghĩa dòng ${index + 1}`}
                       value={card.definition}
                       onChange={(e) => handleBulkRowChange(index, "definition", e.target.value)}
-                      placeholder="Định nghĩa *"
+                      placeholder="Từ tiếng Anh / Nghĩa *"
                     />
                     <input
                       aria-label={`Ví dụ dòng ${index + 1}`}
@@ -1179,9 +1179,9 @@ export function FlashcardCreator({
                 </span>
               </label>
               <div className="fc-bulk-cols-head" aria-hidden="true">
-                <span>Mặt trước · Từ vựng</span>
+                <span>Mặt trước · Tiếng Việt</span>
                 <span>Loại từ</span>
-                <span>Mặt sau · Định nghĩa</span>
+                <span>Mặt sau · Tiếng Anh</span>
                 <span>Mặt sau · Câu ví dụ</span>
                 <span />
               </div>
@@ -1192,7 +1192,7 @@ export function FlashcardCreator({
                       aria-label={`Từ vựng PDF dòng ${index + 1}`}
                       value={card.frontVi}
                       onChange={(e) => handlePdfRowChange(index, "frontVi", e.target.value)}
-                      placeholder="Từ vựng *"
+                      placeholder="Từ tiếng Việt *"
                     />
                     <input
                       aria-label={`Loại từ PDF dòng ${index + 1}`}
@@ -1204,7 +1204,7 @@ export function FlashcardCreator({
                       aria-label={`Định nghĩa PDF dòng ${index + 1}`}
                       value={card.definition}
                       onChange={(e) => handlePdfRowChange(index, "definition", e.target.value)}
-                      placeholder="Định nghĩa *"
+                      placeholder="Từ tiếng Anh / Nghĩa *"
                     />
                     <input
                       aria-label={`Ví dụ PDF dòng ${index + 1}`}
