@@ -3,7 +3,11 @@
  */
 
 import { TOPICS } from "./topics.js";
-import { STARTER_DECKS } from "./starterDecks.js";
+import {
+  STARTER_DECKS,
+  upgradeLegacyStarterCard,
+  upgradeLegacyStarterDecks,
+} from "./starterDecks.js";
 import {
   LISTENING_EXERCISES,
   READING_PASSAGES,
@@ -32,6 +36,8 @@ import {
 export {
   TOPICS,
   STARTER_DECKS,
+  upgradeLegacyStarterCard,
+  upgradeLegacyStarterDecks,
   LISTENING_EXERCISES,
   READING_PASSAGES,
   SENTENCE_BUILDERS,
