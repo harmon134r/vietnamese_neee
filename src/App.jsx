@@ -1,6 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { TOPICS, STARTER_DECKS, getTopicById, getContentStats } from "./data";
+import {
+  TOPICS,
+  STARTER_DECKS,
+  upgradeLegacyStarterDecks,
+  getTopicById,
+  getContentStats,
+} from "./data";
 import { APP_ART } from "./data/illustrations";
 import {
   GAME_TYPES,
@@ -171,10 +177,11 @@ export function App() {
       if (revision !== authRevisionRef.current) return;
       if (isSupabaseConfigured && !hydratedUserIdRef.current) return;
 
-      setDecks(loadedDecks);
+      const hydratedDecks = upgradeLegacyStarterDecks(loadedDecks);
+      setDecks(hydratedDecks);
       setActiveDeckId((prev) => {
-        if (prev && loadedDecks.some((d) => d.id === prev)) return prev;
-        return loadedDecks[0]?.id || "";
+        if (prev && hydratedDecks.some((d) => d.id === prev)) return prev;
+        return hydratedDecks[0]?.id || "";
       });
       setSkillProgress(loadedProgress);
       setGameHistory(loadedHistory);
