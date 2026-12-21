@@ -182,8 +182,23 @@ function isLikelyHeaderRow(cols) {
   if (!Array.isArray(cols) || cols.length < 2) return false;
   const first = String(cols[0] || "").trim().toLocaleLowerCase("vi");
   const second = String(cols[1] || "").trim().toLocaleLowerCase("vi");
-  const headerFirst = ["từ", "từ vựng", "cụm từ", "term", "word", "front", "front_vi", "tiếng việt"];
+  const headerFirst = [
+    "từ",
+    "từ vựng",
+    "từ tiếng việt",
+    "cụm từ",
+    "mặt trước",
+    "term",
+    "word",
+    "front",
+    "front_vi",
+    "tiếng việt",
+  ];
   const headerSecond = [
+    "tiếng anh",
+    "từ tiếng anh",
+    "english",
+    "mặt sau",
     "định nghĩa",
     "nghĩa",
     "loại từ",
@@ -439,7 +454,13 @@ export function parseBulkFlashcards(rawText = "", options = {}) {
       : head.ipa
         ? formatIpaDisplay(head.ipa)
         : "";
-    const definition = String(activeBlock.definition || "").trim();
+    let definition = String(activeBlock.definition || "").trim();
+    let exampleEn = String(activeBlock.exampleEn || "").trim();
+
+    if (!definition && exampleEn) {
+      definition = exampleEn;
+      exampleEn = "";
+    }
 
     if (frontVi && definition) {
       rawRecords.push({
@@ -448,7 +469,7 @@ export function parseBulkFlashcards(rawText = "", options = {}) {
         ipa,
         definition,
         exampleVi: String(activeBlock.exampleVi || "").trim(),
-        exampleEn: String(activeBlock.exampleEn || "").trim(),
+        exampleEn,
         notes: String(activeBlock.notes || "").trim(),
       });
     } else if (frontVi || definition) {
@@ -506,7 +527,11 @@ export function parseBulkFlashcards(rawText = "", options = {}) {
         lastSingleRecord = null;
         lastSingleField = null;
 
-        if (field === "frontVi" && activeBlock && (activeBlock.frontVi || activeBlock.definition)) {
+        if (
+          field === "frontVi" &&
+          activeBlock &&
+          (activeBlock.frontVi || activeBlock.definition || activeBlock.exampleEn)
+        ) {
           flushActiveBlock();
         }
         if (!activeBlock) {
@@ -543,7 +568,9 @@ export function parseBulkFlashcards(rawText = "", options = {}) {
 
     // Inside an active labeled block, append wrapped PDF paragraph continuation lines to the previous field
     if (activeBlock && lastField) {
-      const blockComplete = Boolean(activeBlock.frontVi && activeBlock.definition);
+      const blockComplete = Boolean(
+        activeBlock.frontVi && (activeBlock.definition || activeBlock.exampleEn)
+      );
       const startsNewInline =
         trimmed.includes("|") ||
         trimmed.includes("\t") ||
@@ -635,23 +662,23 @@ export const PDF_FORMAT_EXAMPLES = Object.freeze([
     title: "Mẫu 1: Khối có nhãn (Khuyên dùng)",
     badge: "Chuẩn nhất cho Word / Google Docs",
     description:
-      "Mỗi thẻ là một nhóm dòng bắt đầu bằng Từ:. Khi xuất PDF, dù định nghĩa hay câu ví dụ tự xuống dòng dài, hệ thống vẫn tự nối lại chính xác.",
+      "Mỗi thẻ bắt đầu bằng Từ: (tiếng Việt) ở mặt trước và Tiếng Anh: (hoặc Định nghĩa:) ở mặt sau. Hệ thống tự nối dòng dài khi xuất PDF.",
     template: [
       "Từ: cân bằng",
       "Loại từ: động từ",
-      "Định nghĩa: giữ sự hài hòa, không để một mặt lấn át mặt khác",
+      "Định nghĩa: to balance",
       "Ví dụ: Tôi luôn cố gắng cân bằng giữa công việc và thời gian cho gia đình.",
       "Dịch: I always try to balance work and family time.",
       "",
       "Từ: linh hoạt",
       "Loại từ: tính từ",
-      "Định nghĩa: dễ thay đổi, thích nghi nhanh với hoàn cảnh thực tế",
+      "Tiếng Anh: flexible / adaptable",
       "Ví dụ: Lịch làm việc từ xa giúp tôi sắp xếp thời gian rất linh hoạt.",
       "Ghi chú: Thường dùng cho lịch trình, thời gian hoặc cách làm việc",
       "",
       "Từ: đồng nghiệp",
       "Loại từ: danh từ",
-      "Định nghĩa: người cùng làm việc trong một công ty hoặc cơ quan",
+      "Tiếng Anh: colleague / coworker",
       "Ví dụ: Các đồng nghiệp mới ở văn phòng rất thân thiện và cởi mở.",
     ].join("\n"),
   },
@@ -661,12 +688,12 @@ export const PDF_FORMAT_EXAMPLES = Object.freeze([
     title: "Mẫu 2: Gạch đứng 1 dòng (|)",
     badge: "Nhanh & gọn",
     description:
-      "Mỗi dòng là một thẻ ngăn cách bằng dấu |. Hỗ trợ cả 3 cột (từ | nghĩa | ví dụ) hoặc 4 cột có loại từ, và tự bỏ qua dòng tiêu đề.",
+      "Mỗi dòng là một thẻ ngăn cách bằng dấu |. Hỗ trợ 3 cột (tiếng Việt | tiếng Anh | ví dụ) hoặc 4 cột có loại từ, và tự bỏ qua dòng tiêu đề.",
     template: [
-      "Từ vựng | Loại từ | Định nghĩa | Ví dụ",
-      "hài lòng | tính từ | cảm thấy vừa ý, thỏa mãn với kết quả | Tôi rất hài lòng với chất lượng dịch vụ ở đây.",
-      "đậm đà | tính từ | có hương vị rõ nét, hòa quyện và hấp dẫn | Nước dùng bún bò Huế ở quán này rất đậm đà.",
-      "thói quen | danh từ | việc làm lặp đi lặp lại hằng ngày | Anh ấy giữ thói quen đi bộ ba mươi phút mỗi sáng.",
+      "Từ tiếng Việt | Loại từ | Tiếng Anh | Ví dụ",
+      "hài lòng | tính từ | satisfied / pleased | Tôi rất hài lòng với chất lượng dịch vụ ở đây.",
+      "đậm đà | tính từ | rich / flavorful | Nước dùng bún bò Huế ở quán này rất đậm đà.",
+      "thói quen | danh từ | habit / daily routine | Anh ấy giữ thói quen đi bộ ba mươi phút mỗi sáng.",
     ].join("\n"),
   },
   {
@@ -675,19 +702,19 @@ export const PDF_FORMAT_EXAMPLES = Object.freeze([
     title: "Mẫu 3: Danh sách giáo trình (1. 2. 3.)",
     badge: "Giống tài liệu PDF sẵn có",
     description:
-      "Phù hợp với tài liệu đánh số 1. 2. 3. hoặc gạch đầu dòng (•) kèm loại từ trong ngoặc và phần VD: ở cuối dòng.",
+      "Phù hợp với tài liệu đánh số 1. 2. 3. hoặc gạch đầu dòng (•) kèm loại từ trong ngoặc, từ tiếng Anh sau dấu : và phần VD: ở cuối dòng.",
     template: [
-      "1. hào hứng (tính từ): cảm thấy rất vui và mong đợi điều sắp tới - VD: Cả nhóm đều hào hứng với chuyến đi Đà Lạt cuối tuần này.",
-      "2. thư giãn (động từ): nghỉ ngơi để tinh thần thoải mái, giảm căng thẳng - VD: Buổi tối tôi thường nghe nhạc nhẹ để thư giãn.",
-      "3. trải nghiệm (danh từ): điều trực tiếp làm, chứng kiến và cảm nhận - VD: Du lịch một mình là một trải nghiệm rất đáng nhớ.",
+      "1. hào hứng (tính từ): excited / enthusiastic - VD: Cả nhóm đều hào hứng với chuyến đi Đà Lạt cuối tuần này.",
+      "2. thư giãn (động từ): to relax / unwind - VD: Buổi tối tôi thường nghe nhạc nhẹ để thư giãn.",
+      "3. trải nghiệm (danh từ): experience - VD: Du lịch một mình là một trải nghiệm rất đáng nhớ.",
     ].join("\n"),
   },
 ]);
 
-export const SAMPLE_BULK_TEMPLATE = `hài lòng | tính từ | /haːj˨˩ lɔŋ˨˩/ | cảm thấy vừa ý, thỏa mãn với điều gì đó | Tôi rất hài lòng với món phở ở quán này.
-ẩm thực | danh từ | /əm˧˩ tʰɨk˧˨ʔ/ | nghệ thuật nấu nướng và văn hóa ăn uống | Ẩm thực Việt Nam có sự cân bằng tuyệt vời giữa các vị.
-thói quen | danh từ | /tʰɔj˧˥ kwɛn˧˧/ | hành động lặp đi lặp lại hằng ngày | Anh ấy có thói quen uống cà phê sữa đá mỗi sáng.
+export const SAMPLE_BULK_TEMPLATE = `hài lòng | tính từ | /haːj˨˩ lɔŋ˨˩/ | satisfied / pleased | Tôi rất hài lòng với món phở ở quán này.
+ẩm thực | danh từ | /əm˧˩ tʰɨk˧˨ʔ/ | cuisine / culinary art | Ẩm thực Việt Nam có sự cân bằng tuyệt vời giữa các vị.
+thói quen | danh từ | /tʰɔj˧˥ kwɛn˧˧/ | habit / daily routine | Anh ấy có thói quen uống cà phê sữa đá mỗi sáng.
 Từ: dễ chịu
 Loại từ: tính từ
-Định nghĩa: mang lại cảm giác thoải mái, êm dịu
+Tiếng Anh: pleasant / comfortable
 Ví dụ: Thời tiết Đà Lạt buổi tối rất mát mẻ và dễ chịu.`;

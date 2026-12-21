@@ -268,4 +268,32 @@ VD: Theo quan điểm của tôi, làm việc từ xa khá linh hoạt.
     expect(text).toBe("Từ: cân bằng\nĐịnh nghĩa: hài hòa\n\nTừ: thư giãn");
     expect(suggestDeckTitleFromFilename("Tu_vung_B1_Am_thuc.pdf")).toBe("Tu vung B1 Am thuc");
   });
+
+  it("supports 'Tiếng Anh:' labeled blocks and 'Từ tiếng Việt | Tiếng Anh' header rows cleanly", () => {
+    const input = [
+      "Từ tiếng Việt | Tiếng Anh | Ví dụ",
+      "chuyên ngành | major / field of specialization | Chuyên ngành của tôi là công nghệ.",
+      "",
+      "Từ: hòa đồng",
+      "Loại từ: tính từ",
+      "Tiếng Anh: sociable / easygoing",
+      "Ví dụ: Đồng nghiệp mới rất hòa đồng.",
+    ].join("\n");
+
+    const { cards, warnings } = parseBulkFlashcards(input);
+    expect(warnings).toEqual([]);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toMatchObject({
+      frontVi: "chuyên ngành",
+      definition: "major / field of specialization",
+      exampleVi: "Chuyên ngành của tôi là công nghệ.",
+    });
+    expect(cards[1]).toMatchObject({
+      frontVi: "hòa đồng",
+      pos: "tính từ",
+      definition: "sociable / easygoing",
+      exampleVi: "Đồng nghiệp mới rất hòa đồng.",
+      exampleEn: "",
+    });
+  });
 });
